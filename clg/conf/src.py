@@ -66,9 +66,13 @@ class Config(OrderedDict):
     def load_cmd_file(self, filepath):
         """Load YAML file ``filepath`` and add each element to the object.."""
         try:
-            conf = yaml.load(open(filepath), Loader=yamlloader.ordereddict.CLoader)
+            with open(filepath) as fhandler:
+                conf = yaml.load(fhandler, Loader=yamlloader.ordereddict.CLoader)
         except (IOError, yaml.YAMLError) as err:
             raise CLGConfigError('(%s) unable to load file: %s' % (filepath, err))
+
+        if conf is None:
+            return
 
         for param, value in conf.items():
             setattr(self, param.upper(), replace_paths(value))
